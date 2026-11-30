@@ -10,6 +10,8 @@
  */
 
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
+import { buildTimestampedFilename, downloadBlob } from "../lib/download";
+import { withAdvisoryId3Tag } from "../lib/id3Tag";
 
 export type Agency = "EMS" | "FIRE" | "POLICE";
 
@@ -32,6 +34,36 @@ const VOICES: Record<Agency, string> = {
   FIRE: "EXAVITQu4vr4xnSDxMaL", // strong command
   POLICE: "21m00Tcm4TlvDq8ikWAM", // steady tactical
 };
+
+/** Most recent announcement blob, kept so users can save the audio they heard. */
+export interface LastAnnouncement {
+  blob: Blob;
+  agency: Agency;
+  spokenAt: Date;
+}
+
+let lastAnnouncement: LastAnnouncement | null = null;
+
+export function getLastAnnouncement(): LastAnnouncement | null {
+  return lastAnnouncement;
+}
+
+/**
+ * DOM edge: download the most recent announcement as an advisory-tagged MP3.
+ * Returns the filename, or null when nothing has been spoken yet.
+ */
+export async function saveLastAnnouncement(): Promise<string | null> {
+  if (!lastAnnouncement) return null;
+  const { blob, agency, spokenAt } = lastAnnouncement;
+  const tagged = await withAdvisoryId3Tag(blob);
+  const filename = buildTimestampedFilename(
+    `guardian-announcement-${agency.toLowerCase()}`,
+    "mp3",
+    spokenAt,
+  );
+  downloadBlob(tagged, filename);
+  return filename;
+}
 
 let currentAudio: HTMLAudioElement | null = null;
 
@@ -65,6 +97,8 @@ export async function speak(text: string, agency: Agency = "EMS"): Promise<void>
 
     const blob = new Blob(chunks as BlobPart[], { type: "audio/mpeg" });
     const url = URL.createObjectURL(blob);
+
+    lastAnnouncement = { blob, agency, spokenAt: new Date() };
 
     currentAudio = new Audio(url);
     currentAudio.volume = 0.9;
