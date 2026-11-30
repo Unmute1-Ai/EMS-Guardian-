@@ -19,7 +19,8 @@ import {
   Languages,
   Globe,
   Navigation,
-  Search
+  Search,
+  Download
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import { WebcamView } from './components/WebcamView';
@@ -32,7 +33,8 @@ import { useGeminiLive, Hazard } from './hooks/useGeminiLive';
 import { generateSimulatorScenario, generateImage, generateHandoffReport, getCrossStreets } from './services/geminiService';
 import { cn } from './lib/utils';
 import { AGENCY_CONFIG, getSystemPrompt, type Agency } from './constants/agency';
-import { announce } from './services/elevenLabsService';
+import { announce, saveLastAnnouncement, getLastAnnouncement } from './services/elevenLabsService';
+import { downloadHandoffReport } from './lib/handoffReport';
 import { isDemoMode, DEMO_MISSION_SEED } from './lib/demoMode';
 
 type AppMode = 'FIELD' | 'TRAINING' | 'REPORT' | 'ASL' | 'TRANSLATOR';
@@ -231,6 +233,11 @@ SCENE ANALYSIS & HAZARD DETECTION (CRITICAL):
     }
   };
 
+  const handleDownloadReport = () => {
+    if (!generatedReport) return;
+    downloadHandoffReport(generatedReport, { agency, generatedAt: new Date() });
+  };
+
   const [hasSafetyAlert, setHasSafetyAlert] = useState(false);
 
   // Demo builds open on a seeded sample dispatch so the comms panel is never
@@ -331,6 +338,17 @@ SCENE ANALYSIS & HAZARD DETECTION (CRITICAL):
               </button>
             </div>
             <div className="flex items-center gap-2">
+              {/* Re-read each render: the 1s clock tick refreshes the disabled
+                  state within a second of any new announcement. */}
+              <button
+                onClick={() => { saveLastAnnouncement().catch(err => console.error(err)); }}
+                disabled={!getLastAnnouncement()}
+                title="Save the most recent voice announcement as an advisory-labeled MP3"
+                className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest border bg-black/40 text-cad-muted border-cad-border hover:text-white disabled:opacity-40 disabled:hover:text-cad-muted transition-colors flex items-center gap-1"
+              >
+                <Download className="w-3 h-3" />
+                SAVE AUDIO
+              </button>
               <Clock className={cn("w-3 h-3", dutyStatus === 'TRAINING' ? "text-cad-amber" : "text-cad-green")} />
               <span className="text-[10px] font-mono">{currentTime.toLocaleTimeString()}</span>
             </div>
@@ -738,6 +756,15 @@ SCENE ANALYSIS & HAZARD DETECTION (CRITICAL):
                       </div>
                     )}
                   </div>
+                  <button
+                    onClick={handleDownloadReport}
+                    disabled={!generatedReport}
+                    title="Download this report as advisory-labeled Markdown"
+                    className="py-2 bg-black/40 border border-cad-border text-cad-green font-bold uppercase tracking-widest text-[10px] hover:bg-cad-green hover:text-black disabled:opacity-40 disabled:hover:bg-black/40 disabled:hover:text-cad-green flex items-center justify-center gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    DOWNLOAD REPORT
+                  </button>
                 </div>
               </div>
             </motion.div>

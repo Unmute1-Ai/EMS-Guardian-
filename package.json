@@ -10,9 +10,9 @@
     "build:demo": "VITE_DEMO_MODE=true vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit",
-    "type-check": "tsc --noEmit",
-    "test": "tsx --test src/lib/__tests__/fingerspell.test.ts",
+    "lint": "node --stack-size=8000 node_modules/typescript/bin/tsc --noEmit",
+    "type-check": "node --stack-size=8000 node_modules/typescript/bin/tsc --noEmit",
+    "test": "tsx --test src/lib/__tests__/fingerspell.test.ts src/lib/__tests__/handoffReport.test.ts src/lib/__tests__/id3Tag.test.ts",
     "security-audit": "npm audit --production"
   },
   "dependencies": {
