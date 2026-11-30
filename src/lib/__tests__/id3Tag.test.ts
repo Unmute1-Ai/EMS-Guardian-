@@ -46,3 +46,23 @@ test('withAdvisoryId3Tag defaults the mime type for untyped blobs', async () => 
   const tagged = await withAdvisoryId3Tag(new Blob([new Uint8Array([0x00])]));
   assert.equal(tagged.type, 'audio/mpeg');
 });
+
+test('withAdvisoryId3Tag leaves a structurally decodable MPEG frame after the tag', async () => {
+  // Minimal but valid MPEG-1 Layer III frame header: sync 0xFFE, layer bits 01,
+  // 128 kbps @ 44.1 kHz, no padding — the shape real MP3 frames start with.
+  const frameHeader = new Uint8Array([0xff, 0xfb, 0x90, 0x00, ...new Array(40).fill(0)]);
+  const tagged = await withAdvisoryId3Tag(new Blob([frameHeader], { type: 'audio/mpeg' }));
+  const bytes = new Uint8Array(await tagged.arrayBuffer());
+
+  const start = buildAdvisoryId3Tag().length;
+  // MPEG frame sync: 11 set bits.
+  assert.equal(bytes[start], 0xff, 'first byte after the tag must start the frame sync');
+  assert.equal(bytes[start + 1] & 0xe0, 0xe0, 'sync bits must be contiguous across the byte boundary');
+  // Version bits (2 bits at mask 0x18) == MPEG1 (11), layer bits (0x06) == III (01).
+  assert.equal(bytes[start + 1] & 0x18, 0x18, 'must remain MPEG-1');
+  assert.equal(bytes[start + 1] & 0x06, 0x02, 'must remain Layer III');
+  // Bitrate index 1001 (128k) and samplerate 00 (44.1 kHz) are valid combos.
+  assert.equal(bytes[start + 2] >> 4, 0x9, 'bitrate index must survive untouched');
+  assert.equal(bytes[start + 2] & 0x0c, 0x00, 'samplerate index must survive untouched');
+  assert.equal(bytes[start + 3] & 0xc0, 0x00, 'channel mode must survive untouched');
+});
