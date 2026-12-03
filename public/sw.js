@@ -1,11 +1,21 @@
 /**
- * EMS Guardian demo service worker — runtime cache-first shell with network
- * fallback. Registered ONLY by demo builds (see the demo-pwa-html plugin in
- * vite.config.ts); production deployments ship no service worker.
+ * EMS Guardian offline service worker — precached app shell with a
+ * cache-first runtime pass and network fallback. Registered by ALL builds
+ * (OD-5 spec D1): without it the app is unreachable on a hotspot with no
+ * internet. AI endpoints stay uncached and unreachable offline.
  *
- * Plain ES, no build step, no dependencies.
+ * Plain ES, no build step, no dependencies. `PRECACHE_URLS` is rewritten at
+ * build time by the sw-precache-manifest plugin in vite.config.ts.
  */
-const CACHE_NAME = 'ems-guardian-demo-v1';
+const CACHE_NAME = 'ems-guardian-offline-v2';
+
+/** App-shell entries installed on first visit; asset list injected by the
+ *  build. Missing entries are skipped — the runtime cache covers them after
+ *  first use. */
+const PRECACHE_URLS = /* @precache */ [
+  '/index.html',
+  '/manifest.webmanifest',
+];
 
 // Cross-origin assets cached for offline use after first load.
 const MODEL_ASSET_RE = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@mediapipe\//i; // MediaPipe hands model (ASL)
@@ -19,7 +29,23 @@ function isAiEndpoint(url) {
   );
 }
 
-self.addEventListener('install', () => {
+async function precacheShell() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(
+    PRECACHE_URLS.map(async (url) => {
+      try {
+        const response = await fetch(new Request(url, { cache: 'reload' }));
+        if (response.ok) await cache.put(url, response);
+      } catch {
+        // A skipped precache entry only costs an offline replay until the
+        // next online visit; never block installation on it.
+      }
+    }),
+  );
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(precacheShell());
   self.skipWaiting();
 });
 
@@ -50,7 +76,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(cacheFirst(request));
 });
 
-const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>U1 Field — Offline</title><style>body{background:#070B12;color:#22c55e;font-family:monospace;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}p{border:1px solid #1f2937;padding:16px;font-size:12px;letter-spacing:.2em;text-transform:uppercase}</style></head><body><p>Offline — open once online to cache the demo shell.</p></body></html>`;
+const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>U1 Field — Offline</title><style>body{background:#070B12;color:#22c55e;font-family:monospace;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}p{border:1px solid #1f2937;padding:16px;font-size:12px;letter-spacing:.2em;text-transform:uppercase}</style></head><body><p>Offline — reopen the app once online to refresh the shell.</p></body></html>`;
 
 /**
  * Cache-first with network fallback: any GET the SW sees for a cacheable

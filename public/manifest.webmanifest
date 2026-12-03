@@ -1,7 +1,7 @@
 {
-  "name": "EMS Guardian Demo",
-  "short_name": "EMS Guardian",
-  "description": "Installable demo of the U1 Field emergency-services app. Sample data only — no sign-in, no real PHI.",
+  "name": "U1 Field — EMS Guardian",
+  "short_name": "U1 Field",
+  "description": "Field profile of the U1 Field emergency-services app. After a first online load it keeps working offline, including device-to-device comms over a local hotspot.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

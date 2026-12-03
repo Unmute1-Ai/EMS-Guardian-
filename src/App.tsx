@@ -36,8 +36,9 @@ import { AGENCY_CONFIG, getSystemPrompt, type Agency } from './constants/agency'
 import { announce, saveLastAnnouncement, getLastAnnouncement } from './services/elevenLabsService';
 import { downloadHandoffReport } from './lib/handoffReport';
 import { isDemoMode, DEMO_MISSION_SEED } from './lib/demoMode';
+import { OfflineComms } from './offline/OfflineComms';
 
-type AppMode = 'FIELD' | 'TRAINING' | 'REPORT' | 'ASL' | 'TRANSLATOR';
+type AppMode = 'FIELD' | 'TRAINING' | 'REPORT' | 'ASL' | 'TRANSLATOR' | 'OFFLINE';
 type MissionStatus = 'EN_ROUTE' | 'ON_SCENE';
 
 export default function App() {
@@ -302,6 +303,7 @@ SCENE ANALYSIS & HAZARD DETECTION (CRITICAL):
                 { id: 'REPORT', label: 'RPT' },
                 { id: 'TRANSLATOR', label: 'TRN' },
                 { id: 'ASL', label: 'ASL' },
+                { id: 'OFFLINE', label: 'P2P' },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -767,6 +769,18 @@ SCENE ANALYSIS & HAZARD DETECTION (CRITICAL):
                   </button>
                 </div>
               </div>
+            </motion.div>
+          )}
+
+          {mode === 'OFFLINE' && (
+            <motion.div
+              key="offline"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="flex-1 min-h-0"
+            >
+              <OfflineComms />
             </motion.div>
           )}
         </AnimatePresence>
