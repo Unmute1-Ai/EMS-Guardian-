@@ -102,9 +102,23 @@ What `VITE_DEMO_MODE=true` changes (production builds — plain `npm run build` 
 - No production init: the auth/audit/security initialization path (`src/lib/productionInit.ts`) is skipped, so the app opens straight into the field UI with no sign-in step.
 - A non-dismissible **Demo · Sample Data** badge marks every screen, including AR HUD.
 - Seeded sample dispatch data populates the comms panel on first open — no live dispatch, no real PHI.
-- PWA plumbing is injected into `index.html`: the web manifest (`public/manifest.webmanifest`, standalone display, `#070B12` theme) and registration of `public/sw.js`, which cache-first serves the app shell and runtime-caches MediaPipe model files and map tiles so the ASL translator and maps keep working offline after first load. Install it from the browser's install prompt over HTTPS.
+- PWA plumbing is injected into `index.html` for every build since OD-5 (the web manifest and registration of `public/sw.js`, which precaches the app shell and runtime-caches MediaPipe model files and map tiles so the ASL translator and maps keep working offline after first load) — see [Offline device-to-device comms](#offline-device-to-device-comms-p2p). Demo-only behavior (sample-data badge, seeded dispatch, skipped sign-in) is unchanged.
 
 **Key-exposure note:** like every build of this app, the demo bundle bakes `GEMINI_API_KEY` (and any ElevenLabs key) into the client JavaScript at build time. Anyone loading a public demo URL can extract those keys with browser devtools. Before hosting a public demo, create provider-side keys with spend caps and budget alerts — the static demo cannot rate-limit them server-side. Production deployments are equally client-baked; keys are supplied at build time via the environment, never committed.
+
+## Offline device-to-device comms (P2P)
+
+When cellular service is unavailable, EMS Guardian can exchange text, EMS 10-codes, and handoff summaries directly between phones — no internet, no signaling server, no cloud services, no API keys. One phone hosts a session and shares its hotspot; every other phone joins that hotspot and pairs by scanning the host's QR code or typing its 6-character pairing code. Messages travel over WebRTC data channels between paired devices, encrypted with keys derived at pairing.
+
+**Topology statement (this is not a mesh):** Devices connect through the hotspot phone. Range depends on that phone's signal — about a city block outdoors with clear line of sight. This is not a relay network.
+
+Privacy stance: messages and handoff data exist only in device memory for the life of the session — nothing is written to localStorage, IndexedDB, or any server, and no message content is logged. The channel is unmanaged and not for patient identifiers; handoff payloads carry the standard advisory label.
+
+**Verified range:** not yet measured. The 250 ft line-of-sight figure is a design target, NOT a verified claim. The table below is filled in only by whoever runs the real-device protocol (two physical phones, host hotspot, walk-away line-of-sight trial) documented in the OD-5 delivery PR; until then this README makes no range claim.
+
+| Device models | Result at 250 ft line-of-sight | Date |
+| --- | --- | --- |
+| _(pending — no verified result yet)_ | — | — |
 
 ## Production gates
 
