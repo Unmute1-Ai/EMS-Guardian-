@@ -156,6 +156,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 :root[data-theme="dark"] .responder-band { background: linear-gradient(160deg, #171b2e, #241c22); color: #e6e8f3; }
 .responder-band .label { color: inherit; opacity: .7; }
 .responder-band p { opacity: .8; }
+
+/* .btn sets display:inline-flex, which would defeat the hidden attribute's
+   UA default — checkout CTAs must stay invisible until configured. */
+[hidden] { display: none !important; }
 </style>
 
 <nav>
@@ -166,6 +170,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <a class="nav-link" href="index.html" aria-current="page">Argus Responder</a>
       <a class="nav-link" href="../accessguard/">U1 AccessGuard</a>
       <a class="nav-link" href="/">Launch app</a>
+      <a class="btn" href="#" data-checkout="donate" hidden>Donate <span class="arr">→</span></a>
       <a class="nav-link" href="https://github.com/Unmute1-Ai/EMS-Guardian-" target="_blank" rel="noopener">GitHub ↗</a>
     </span>
   </div>
@@ -270,6 +275,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   </div>
 </footer>
 
+<script src="/js/checkout-config.js"></script>
 <script>
 (() => {
   const TABS = [
@@ -345,6 +351,15 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     state.textContent = off ? 'No service · Argus still running on device' : 'Signal · 4 bars LTE';
   });
 })();
+</script>
+
+<script>
+  (() => {
+    for (const a of document.querySelectorAll('[data-checkout]')) {
+      const url = window.U1_CHECKOUT?.[a.dataset.checkout];
+      if (url) { a.href = url; a.hidden = false; }
+    }
+  })();
 </script>
 
 </body></html>

@@ -95,6 +95,9 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .sec-intro, .products, .app-row { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* .btn sets display:inline-flex, which would defeat the hidden attribute's
+   UA default — checkout CTAs must stay invisible until configured. */
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -107,6 +110,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <a class="nav-link" href="../argus/">Argus Responder</a>
       <a class="nav-link" href="../accessguard/">U1 AccessGuard</a>
       <a class="nav-link" href="/">Launch app</a>
+      <a class="btn" href="#" data-checkout="donate" hidden>Donate <span class="arr">→</span></a>
       <a class="nav-link" href="https://github.com/Unmute1-Ai/EMS-Guardian-" target="_blank" rel="noopener">GitHub ↗</a>
     </span>
   </div>
@@ -166,6 +170,16 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <a class="nav-link" href="/staff/">Staff Login</a>
   </div>
 </footer>
+
+<script src="/js/checkout-config.js"></script>
+<script>
+  (() => {
+    for (const a of document.querySelectorAll('[data-checkout]')) {
+      const url = window.U1_CHECKOUT?.[a.dataset.checkout];
+      if (url) { a.href = url; a.hidden = false; }
+    }
+  })();
+</script>
 
 </body>
 </html>
