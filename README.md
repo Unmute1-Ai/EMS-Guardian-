@@ -142,7 +142,7 @@ See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
 ## Repository map
 
 - `src/` — application code
-- `public/` — static marketing pages (hub, Argus Responder, AccessGuard) copied verbatim into `dist/`
+- `public/` — static marketing pages (hub, Argus Responder, AccessGuard) copied verbatim into `dist/`; `public/js/checkout-config.js` holds the Stripe Payment Link URLs for the site's Buy-an-assessment and Donate CTAs (empty string = CTA hidden)
 - `Dockerfile.production` — production container definition
 - `docker-compose.production.yml` — local/hosted production-style composition
 - `nginx.conf` — reverse-proxy configuration
