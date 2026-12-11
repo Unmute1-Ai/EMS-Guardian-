@@ -13,9 +13,11 @@ export default defineConfig(({mode}) => {
    * hotspot with no internet, so the offline shell is no longer gated
    * behind VITE_DEMO_MODE. AI endpoints stay uncached (public/sw.js).
    */
-  const offlinePwaHtml = (): HtmlTagDescriptor[] => {
+  const offlinePwaHtml = (_html: string, ctx: {path: string}): HtmlTagDescriptor[] => {
+    // Argus 911 Access installs as its own app, scoped to /911/.
+    const manifest = ctx.path.startsWith('/911/') ? '/911/manifest.webmanifest' : '/manifest.webmanifest';
     return [
-      {tag: 'link', attrs: {rel: 'manifest', href: '/manifest.webmanifest'}},
+      {tag: 'link', attrs: {rel: 'manifest', href: manifest}},
       {
         tag: 'script',
         attrs: {type: 'module'},
@@ -42,7 +44,7 @@ export default defineConfig(({mode}) => {
       const dist = path.resolve(__dirname, 'dist');
       const swPath = path.join(dist, 'sw.js');
       if (!fs.existsSync(swPath)) return;
-      const urls: string[] = ['/index.html', '/manifest.webmanifest'];
+      const urls: string[] = ['/index.html', '/manifest.webmanifest', '/911/index.html', '/911/manifest.webmanifest'];
       const collect = (dir: string): void => {
         for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
           const full = path.join(dir, entry.name);
@@ -70,6 +72,15 @@ export default defineConfig(({mode}) => {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
       'process.env.NVIDIA_API_KEY': JSON.stringify(env.NVIDIA_API_KEY),
       'process.env.NVIDIA_NIM_MODEL': JSON.stringify(env.NVIDIA_NIM_MODEL),
+    },
+    build: {
+      rollupOptions: {
+        // Two pages: the U1 Field responder app at / and Argus 911 Access (NYC) at /911/.
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          nyc911: path.resolve(__dirname, '911/index.html'),
+        },
+      },
     },
     resolve: {
       alias: {

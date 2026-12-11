@@ -100,6 +100,18 @@ test('nginx permits camera=(self) while geolocation and microphone stay denied (
   assert.match(NGINX_CONF, /microphone=\(\)/);
 });
 
+test('only /911/ (Argus 911 Access) is granted geolocation, with its own full header set', () => {
+  const block = NGINX_CONF.match(/location \^~ \/911\/ \{([\s\S]*?)\n\s*\}/)?.[1] ?? '';
+  assert.ok(block, 'nginx must define a /911/ location');
+  assert.match(block, /Permissions-Policy "geolocation=\(self\), microphone=\(\), camera=\(\)"/);
+  assert.match(block, /connect-src 'self' https:\/\/geosearch\.planninglabs\.nyc;/);
+  for (const h of ['Strict-Transport-Security', 'X-Content-Type-Options', 'X-Frame-Options', 'Content-Security-Policy']) {
+    assert.ok(block.includes(h), `/911/ must repeat ${h} (location add_header replaces server headers)`);
+  }
+  // Exactly one geolocation grant in the whole config: the /911/ block.
+  assert.equal((NGINX_CONF.match(/geolocation=\(self\)/g) ?? []).length, 1);
+});
+
 test('the topology statement appears verbatim in the README (spec §2, 6.4)', async () => {
   const { TOPOLOGY_STATEMENT } = await import('../topology');
   assert.ok(README.includes(TOPOLOGY_STATEMENT), 'README must carry the verbatim topology statement');
