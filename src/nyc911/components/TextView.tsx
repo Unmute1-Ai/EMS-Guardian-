@@ -166,6 +166,8 @@ export function PlaceForm({ lang, place, onPlace, prefs, home }: {
     if (r === 'denied' || r === 'error') { say(r === 'denied' ? t.gpsDenied : t.gpsError); return; }
     const next: Place = { ...place, gps: r.fix };
     if (r.match) {
+      // A different address means the old apartment and cross streets belong to another place.
+      if (r.match.address !== place.address) { next.apt = ''; next.crossStreets = ''; }
       next.address = r.match.address;
       if (r.match.borough) next.borough = r.match.borough;
       onPlace(next);
@@ -180,7 +182,8 @@ export function PlaceForm({ lang, place, onPlace, prefs, home }: {
 
   const useHome = () => {
     if (!home) return;
-    onPlace({ ...place, address: home.address, apt: home.apt, crossStreets: home.crossStreets, borough: home.borough });
+    // The saved home replaces the location: drop any GPS fix so the text cannot carry two different places.
+    onPlace({ ...place, address: home.address, apt: home.apt, crossStreets: home.crossStreets, borough: home.borough, gps: null });
     say(t.gpsFound);
   };
 

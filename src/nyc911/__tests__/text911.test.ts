@@ -57,6 +57,35 @@ test('texting for someone else rephrases first-person needs', () => {
   assert.equal(composeText911(input({ concepts: ['help', 'fire'] })).lines[0], 'There is a fire.');
 });
 
+test('a long reason never pushes the location out of the first text', () => {
+  const long = 'My father fell down the basement stairs and hit his head and now he is confused and will not wake up properly and is breathing very strangely please hurry';
+  const d = composeText911(input({ freeText: long, place: place({ address: '350 Jay St', apt: '12', borough: 'brooklyn' }) }));
+  assert.ok(d.parts.length > 1);
+  // Text 1: the start of what is happening, then the address; text 2 carries on the reason.
+  assert.match(d.parts[0], /^My father fell down .+ \.\.\.\nAddress: 350 Jay St, Apt 12, Brooklyn\. \(1\/2\)$/);
+  assert.match(d.parts[1], /^\.\.\. .+please hurry \(2\/2\)$/);
+  for (const p of d.parts) assert.ok(smsLength(p, d.encoding) <= SMS_LIMIT[d.encoding], `too long: ${p}`);
+  assert.equal(d.encoding, 'gsm7');
+  // Nothing is lost: the words still read in order, and the parts rejoin to the body.
+  assert.equal(d.parts.map((p) => p.replace(/ \(\d\/\d\)$/, '')).join('\n'), d.body);
+  assert.equal(d.lines[0].replace(/ \.\.\.$/, '') + ' ' + d.lines[2].replace(/^\.\.\. /, ''), long);
+  // GPS-only location is protected the same way.
+  const g = composeText911(input({ freeText: long, place: place({ gps: { lat: 40.6924, lng: -73.9874, accuracy: 9 } }) }));
+  assert.match(g.parts[0], /\nGPS: 40\.69240, -73\.98740/);
+  // A short reason keeps the NYC order: reason, then address.
+  assert.match(composeText911(input({ concepts: ['fire'], place: place({ address: '1 Main St', borough: 'brooklyn' }) })).parts[0], /^There is a fire\./);
+});
+
+test('when texting for someone else, communication needs say they are the texter\'s', () => {
+  const d = composeText911(input({ concepts: ['someone_else', 'cant_breathe', 'deaf', 'dont_touch'], place: place({ address: '9 Bay St', borough: 'staten_island' }) }));
+  assert.ok(d.lines.includes('I (the person texting) am Deaf or hard of hearing. Please text me.'));
+  assert.ok(d.lines.includes('Responders: please ask before touching me (the person texting).'));
+  const es = composeText911(input({ lang: 'es', concepts: ['someone_else', 'medical', 'nonspeaking'] }));
+  assert.ok(es.lines.some((l) => l.startsWith('Yo (quien escribe) no puedo hablar.')));
+  // Texting for yourself keeps the plain first person.
+  assert.ok(composeText911(input({ concepts: ['medical', 'deaf'] })).lines.includes('I am Deaf or hard of hearing. Please text me.'));
+});
+
 test('most urgent need comes first regardless of tap order', () => {
   const d = composeText911(input({ concepts: ['pain', 'bleeding'] }));
   assert.equal(d.lines[0], 'There is heavy bleeding. I am in pain.');

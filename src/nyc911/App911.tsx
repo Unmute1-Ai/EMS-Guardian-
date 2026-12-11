@@ -119,6 +119,8 @@ function Shell() {
     try { store?.removeItem(PREFS_KEY); } catch { /* storage unavailable */ }
     setRemember(false);
     setHome(null);
+    // Also drop the remembered needs already loaded into the current message.
+    setConcepts((s) => s.filter((id) => !isRememberable(id)));
   };
 
   const common = { lang, headingRef };

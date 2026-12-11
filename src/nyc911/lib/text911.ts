@@ -143,6 +143,25 @@ const FOR_OPERATOR: Record<string, L> = {
   dont_touch: { en: 'Responders: please ask before touching me.', es: 'Socorristas: por favor, pidan permiso antes de tocarme.' },
 };
 
+/**
+ * Step 3 asks how 911 should talk with the person texting. When that person is reporting for
+ * someone else, say so in each line, so the operator does not think the patient has the need.
+ */
+const TEXTER_WHEN_OTHER: Record<string, L> = {
+  deaf: { en: 'I (the person texting) am Deaf or hard of hearing. Please text me.', es: 'Yo (quien escribe) tengo sordera o dificultad auditiva. Por favor, comuníquese por texto.' },
+  nonspeaking: { en: 'I (the person texting) cannot speak. Please text me.', es: 'Yo (quien escribe) no puedo hablar. Por favor, comuníquese por texto.' },
+  asl: { en: 'I (the person texting) use ASL (American Sign Language).', es: 'Yo (quien escribe) uso ASL (lengua de señas americana).' },
+  interpreter: { en: 'I (the person texting) need an interpreter.', es: 'Yo (quien escribe) necesito un intérprete.' },
+  autistic: { en: 'I (the person texting) am autistic. Responders: please speak slowly and use simple words.', es: 'Yo (quien escribe) soy autista. Socorristas: por favor, hablen despacio y usen palabras sencillas.' },
+  dont_touch: { en: 'Responders: please ask before touching me (the person texting).', es: 'Socorristas: por favor, pidan permiso antes de tocarme (a quien escribe).' },
+};
+
+/** A communication need of the person texting, made explicit when they text for someone else. */
+function commPhrase(id: string, lang: Lang, forOther: boolean): string {
+  if (forOther && TEXTER_WHEN_OTHER[id]) return TEXTER_WHEN_OTHER[id][lang];
+  return phraseFor(id, lang, false);
+}
+
 const LABEL = {
   address: { en: 'Address', es: 'Dirección' },
   cross: { en: 'Cross streets', es: 'Calles cercanas' },
@@ -207,23 +226,25 @@ export function composeText911({ lang, concepts, freeText, place }: Text911Input
   const push = (s: string) => { if (s) lines.push(s); };
 
   push(reason);
-  // 2. Where: full address and borough.
+  // 2. Where: full address and borough. The first location line is kept in text 1 (see below).
+  let locationAt = -1;
+  const pushPlace = (s: string) => { if (s && locationAt < 0) locationAt = lines.length; push(s); };
   const addr = formatAddress(pl, lang);
-  if (pl.address) push(`${LABEL.address[lang]}: ${addr}.`);
-  else if (addr) push(`${addr}.`); // apt and/or borough only
+  if (pl.address) pushPlace(`${LABEL.address[lang]}: ${addr}.`);
+  else if (addr) pushPlace(`${addr}.`); // apt and/or borough only
   // 3. How to communicate, before anything else is asked.
-  for (const id of FIRST_COMM) if (has(id)) push(phraseFor(id, lang, false));
+  for (const id of FIRST_COMM) if (has(id)) push(commPhrase(id, lang, forOther));
   // 4-6. Cross streets, landmark, GPS.
-  if (pl.crossStreets) push(`${LABEL.cross[lang]}: ${pl.crossStreets}.`);
-  if (pl.landmark) push(`${LABEL.near[lang]}: ${pl.landmark}.`);
-  push(formatGps(pl));
+  if (pl.crossStreets) pushPlace(`${LABEL.cross[lang]}: ${pl.crossStreets}.`);
+  if (pl.landmark) pushPlace(`${LABEL.near[lang]}: ${pl.landmark}.`);
+  pushPlace(formatGps(pl));
   // 7. Where it hurts (perspective-neutral, so it works for "someone else").
   const body = known.filter((id) => getConcept(id)!.group === 'body').map((id) => getConcept(id)!.label[lang].toLowerCase());
   if (body.length) push(`${LABEL.pain[lang]}: ${body.join(', ')}.`);
   // 8. The person's own words.
   if (words && !wordsUsed) push(words);
   // 9. Other needs for responders.
-  for (const id of LATER_COMM) if (has(id)) push(phraseFor(id, lang, false));
+  for (const id of LATER_COMM) if (has(id)) push(commPhrase(id, lang, forOther));
 
   // Warnings, most important first.
   if (!reason) warnings.push({ code: 'no_reason' });
@@ -239,9 +260,35 @@ export function composeText911({ lang, concepts, freeText, place }: Text911Input
 
   const friendly = lines.map(toGsmFriendly);
   const encoding: Encoding = friendly.every(isGsm7) ? 'gsm7' : 'ucs2';
-  const outLines = encoding === 'gsm7' ? friendly : lines;
+  let outLines = encoding === 'gsm7' ? friendly : lines;
   const limit = SMS_LIMIT[encoding];
-  return { lines: outLines, body: outLines.join('\n'), parts: packParts(outLines, encoding), encoding, limit, warnings };
+  let parts = packParts(outLines, encoding);
+  // Text 1 must say what and where, even when a long reason would push the location into text 2
+  // (people are told to send text 1 first, and later texts may be delayed or never sent).
+  if (locationAt === 1 && parts.length > 1 && !parts[0].includes(outLines[1])) {
+    outLines = keepLocationInFirstText(outLines, encoding);
+    parts = packParts(outLines, encoding);
+  }
+  return { lines: outLines, body: outLines.join('\n'), parts, encoding, limit, warnings };
+}
+
+/**
+ * [reason, location, ...rest] where reason + location do not fit in one text: start the reason in
+ * text 1, put the location right after it, and continue the reason in text 2 ("..." marks the cut;
+ * GSM-7 has no ellipsis character). If no words fit, the location simply goes first.
+ */
+function keepLocationInFirstText(lines: string[], enc: Encoding): string[] {
+  const [reason, location, ...rest] = lines;
+  const len = (s: string) => smsLength(s, enc);
+  const budget = SMS_LIMIT[enc] - MARKER_RESERVE - len(location) - 1 - len(' ...');
+  let head = '';
+  for (const word of reason.split(' ')) {
+    const next = head ? `${head} ${word}` : word;
+    if (len(next) > budget) break;
+    head = next;
+  }
+  if (!head || head === reason) return [location, reason, ...rest];
+  return [`${head} ...`, location, `... ${reason.slice(head.length).trim()}`, ...rest];
 }
 
 /** Marker appended when a message needs more than one text, e.g. " (1/2)". */
