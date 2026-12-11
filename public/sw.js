@@ -7,7 +7,7 @@
  * Plain ES, no build step, no dependencies. `PRECACHE_URLS` is rewritten at
  * build time by the sw-precache-manifest plugin in vite.config.ts.
  */
-const CACHE_NAME = 'ems-guardian-offline-v2';
+const CACHE_NAME = 'ems-guardian-offline-v3';
 
 /** App-shell entries installed on first visit; asset list injected by the
  *  build. Missing entries are skipped — the runtime cache covers them after
@@ -97,7 +97,11 @@ async function cacheFirst(request) {
     return response;
   } catch (error) {
     if (request.mode === 'navigate') {
-      const shell = (await cache.match('/index.html', { ignoreVary: true })) || (await cache.match('/', { ignoreVary: true }));
+      // Argus 911 Access must open as itself offline, never as the responder app.
+      const is911 = new URL(request.url).pathname.startsWith('/911');
+      const shell = is911
+        ? (await cache.match('/911/index.html', { ignoreVary: true })) || (await cache.match('/911/', { ignoreVary: true }))
+        : (await cache.match('/index.html', { ignoreVary: true })) || (await cache.match('/', { ignoreVary: true }));
       if (shell) return shell;
       return new Response(OFFLINE_HTML, {
         status: 503,

@@ -1,0 +1,16 @@
+{
+  "name": "Argus 911 Access · New York City",
+  "short_name": "911 Access",
+  "description": "Call or text 911 in NYC, show your needs to responders, find your address and ask for an interpreter. Works offline after the first visit. Independent project by Unmute1AI; not an official NYC service.",
+  "id": "/911/",
+  "start_url": "/911/",
+  "scope": "/911/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b00020",
+  "lang": "en",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
