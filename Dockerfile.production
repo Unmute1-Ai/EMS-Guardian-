@@ -26,6 +26,8 @@ RUN npm ci
 # index.html is the Vite entry module — without it `vite build` fails with
 # "Could not resolve entry module".
 COPY index.html ./
+# Second page: Argus 911 Access (NYC) at /911/
+COPY 911 ./911
 COPY src ./src
 COPY public ./public
 

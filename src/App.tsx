@@ -37,8 +37,9 @@ import { announce, saveLastAnnouncement, getLastAnnouncement } from './services/
 import { downloadHandoffReport } from './lib/handoffReport';
 import { isDemoMode, DEMO_MISSION_SEED } from './lib/demoMode';
 import { OfflineComms } from './offline/OfflineComms';
+import { SosMode } from './nyc911/SosMode';
 
-type AppMode = 'FIELD' | 'TRAINING' | 'REPORT' | 'ASL' | 'TRANSLATOR' | 'OFFLINE';
+type AppMode = 'FIELD' | 'TRAINING' | 'REPORT' | 'ASL' | 'TRANSLATOR' | 'OFFLINE' | 'SOS';
 type MissionStatus = 'EN_ROUTE' | 'ON_SCENE';
 
 export default function App() {
@@ -304,6 +305,7 @@ SCENE ANALYSIS & HAZARD DETECTION (CRITICAL):
                 { id: 'TRANSLATOR', label: 'TRN' },
                 { id: 'ASL', label: 'ASL' },
                 { id: 'OFFLINE', label: 'P2P' },
+                { id: 'SOS', label: 'SOS' },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -781,6 +783,19 @@ SCENE ANALYSIS & HAZARD DETECTION (CRITICAL):
               className="flex-1 min-h-0"
             >
               <OfflineComms />
+            </motion.div>
+          )}
+
+          {mode === 'SOS' && (
+            <motion.div
+              key="sos"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="flex-1 min-h-0"
+            >
+              {/* Patient-facing board from Argus 911 Access: hand the device to the patient. */}
+              <SosMode />
             </motion.div>
           )}
         </AnimatePresence>

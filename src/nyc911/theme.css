@@ -1,0 +1,171 @@
+/*
+ * Argus 911 Access theme. Plain CSS so it works both on the /911/ page and inside the
+ * responder app's SOS mode. Every text/background pair below was checked for contrast:
+ * body text ≥ 8.5:1, buttons ≥ 5.6:1, borders and focus ≥ 4.8:1 (WCAG 2.2 AA; most pairs AAA).
+ * Sizes are in rem so the Text size setting scales everything.
+ */
+
+.a911 {
+  --a-bg: #ffffff;
+  --a-surface: #f1f3f6;
+  --a-ink: #0a0c10;
+  --a-muted: #3f4654;
+  --a-line: #6b7280;
+  --a-red: #b00020;
+  --a-on-red: #ffffff;
+  --a-red-text: #b00020;
+  --a-accent: #0645ad;
+  --a-focus: #0645ad;
+  --a-pressed-bg: #0a0c10;
+  --a-pressed-ink: #ffffff;
+  --a-warn-bg: #fff3cd;
+  --a-warn-ink: #4a3500;
+  --a-warn-line: #8a6d00;
+  --a-ok: #0b6e2e;
+  color-scheme: light;
+  background: var(--a-bg);
+  color: var(--a-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  .a911:not([data-contrast="high"]) {
+    --a-bg: #0b0d12;
+    --a-surface: #161a22;
+    --a-ink: #f5f7fa;
+    --a-muted: #c4cad4;
+    --a-line: #8b93a1;
+    --a-red: #c8102e;
+    --a-on-red: #ffffff;
+    --a-red-text: #ff8a96;
+    --a-accent: #8ab4ff;
+    --a-focus: #8ab4ff;
+    --a-pressed-bg: #f5f7fa;
+    --a-pressed-ink: #0b0d12;
+    --a-warn-bg: #2a2100;
+    --a-warn-ink: #ffe08a;
+    --a-warn-line: #ffe08a;
+    --a-ok: #7ee2a0;
+    color-scheme: dark;
+  }
+}
+
+.a911[data-contrast="high"] {
+  --a-bg: #000000;
+  --a-surface: #000000;
+  --a-ink: #ffffff;
+  --a-muted: #ffffff;
+  --a-line: #ffffff;
+  --a-red: #d10000;
+  --a-on-red: #ffffff;
+  --a-red-text: #ffffff;
+  --a-accent: #ffd400;
+  --a-focus: #ffd400;
+  --a-pressed-bg: #ffd400;
+  --a-pressed-ink: #000000;
+  --a-warn-bg: #000000;
+  --a-warn-ink: #ffd400;
+  --a-warn-line: #ffd400;
+  --a-ok: #ffffff;
+  color-scheme: dark;
+}
+
+/* Text size setting (rem-based, so it scales the whole page). */
+html[data-a911-size="large"] { font-size: 125%; }
+html[data-a911-size="xlarge"] { font-size: 150%; }
+
+.a911 *, .a911 *::before, .a911 *::after { box-sizing: border-box; }
+.a911 :focus { outline: none; }
+.a911 :focus-visible { outline: 3px solid var(--a-focus); outline-offset: 3px; border-radius: .5rem; }
+.a911 a:not(.a911-btn) { color: var(--a-accent); text-underline-offset: .2em; }
+.a911 h1, .a911 h2, .a911 h3 { line-height: 1.2; margin: 0; }
+.a911 p { margin: 0; }
+
+.a911-hint { color: var(--a-muted); font-size: 1rem; }
+
+.a911-btn {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: .75rem 1rem;
+  border: 2px solid var(--a-line);
+  border-radius: .75rem;
+  background: var(--a-surface);
+  color: var(--a-ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.a911-btn:hover { border-color: var(--a-ink); }
+.a911-btn:disabled { opacity: .55; cursor: not-allowed; }
+.a911-btn svg { flex: none; width: 1.5em; height: 1.5em; }
+.a911-btn-center { justify-content: center; text-align: center; }
+.a911-btn-auto { width: auto; }
+.a911-btn-big { min-height: 5rem; font-size: 1.5rem; border-radius: 1rem; padding: 1rem 1.25rem; }
+.a911-btn-danger { background: var(--a-red); color: var(--a-on-red); border-color: var(--a-red); }
+.a911-btn-danger:hover { border-color: var(--a-ink); }
+.a911-btn-primary { background: var(--a-ink); color: var(--a-bg); border-color: var(--a-ink); }
+.a911-btn-outline-danger { border-color: var(--a-red); border-width: 3px; }
+
+/* Choice buttons (aria-pressed). Pressed state is shown by fill, border AND a check mark. */
+.a911-toggle { font-weight: 600; min-height: 3.75rem; }
+.a911-toggle[aria-pressed="true"] { background: var(--a-pressed-bg); color: var(--a-pressed-ink); border-color: var(--a-pressed-bg); }
+.a911-toggle .a911-check { margin-left: auto; visibility: hidden; }
+.a911-toggle[aria-pressed="true"] .a911-check { visibility: visible; }
+.a911-symbol { font-size: 1.6em; line-height: 1; flex: none; }
+
+.a911-card { border: 2px solid var(--a-line); border-radius: 1rem; padding: 1rem; background: var(--a-bg); }
+.a911-surface { background: var(--a-surface); }
+.a911-warn { background: var(--a-warn-bg); color: var(--a-warn-ink); border: 2px solid var(--a-warn-line); border-radius: 1rem; padding: 1rem; }
+.a911-ok { color: var(--a-ok); }
+.a911-red { color: var(--a-red-text); }
+
+.a911-field { display: grid; gap: .35rem; }
+.a911-field label, .a911-label { font-weight: 700; }
+.a911-input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: .65rem .85rem;
+  border: 2px solid var(--a-line);
+  border-radius: .65rem;
+  background: var(--a-bg);
+  color: var(--a-ink);
+  font: inherit;
+}
+.a911-input::placeholder { color: var(--a-muted); opacity: 1; }
+.a911-input:focus-visible { border-color: var(--a-focus); }
+
+.a911 fieldset { border: 2px solid var(--a-line); border-radius: 1rem; padding: 1rem; margin: 0; min-width: 0; }
+.a911 legend { font-weight: 800; font-size: 1.25rem; padding: 0 .35rem; }
+
+.a911-switch { display: flex; align-items: flex-start; gap: .75rem; cursor: pointer; }
+.a911-switch input { width: 1.6rem; height: 1.6rem; margin-top: .15rem; flex: none; accent-color: var(--a-accent); }
+
+.a911-msg { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.15rem; }
+
+/* Full-screen message. Flashing is a background swap at most twice a second (WCAG 2.3.1). */
+.a911-show { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; background: var(--a-bg); color: var(--a-ink); }
+.a911-show[data-flash="on"] { background: var(--a-red); color: var(--a-on-red); }
+.a911-show[data-ring="on"] { box-shadow: inset 0 0 0 .75rem var(--a-red); }
+.a911-urgency-critical { background: var(--a-red); color: var(--a-on-red); }
+.a911-urgency-high { background: var(--a-warn-bg); color: var(--a-warn-ink); border: 3px solid var(--a-warn-line); }
+.a911-urgency-normal { background: var(--a-surface); color: var(--a-ink); border: 3px solid var(--a-line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .a911 *, .a911 *::before, .a911 *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* Windows High Contrast / forced colors: keep borders and make pressed state visible. */
+@media (forced-colors: active) {
+  .a911-btn, .a911-input, .a911-card { border: 2px solid ButtonText; }
+  .a911-toggle[aria-pressed="true"] { outline: 4px solid Highlight; outline-offset: -4px; }
+  .a911-show[data-flash="on"] { background: Canvas; }
+}

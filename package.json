@@ -12,7 +12,7 @@
     "clean": "rm -rf dist",
     "lint": "node --stack-size=8000 node_modules/typescript/bin/tsc --noEmit",
     "type-check": "node --stack-size=8000 node_modules/typescript/bin/tsc --noEmit",
-    "test": "tsx --test src/lib/__tests__/*.test.ts src/offline/__tests__/*.test.ts",
+    "test": "tsx --test src/lib/__tests__/*.test.ts src/offline/__tests__/*.test.ts src/nyc911/__tests__/*.test.ts",
     "security-audit": "npm audit --production"
   },
   "dependencies": {

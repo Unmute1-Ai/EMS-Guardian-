@@ -10,6 +10,7 @@ EMS Guardian combines an accessible field interface, translation/ASL support, st
 
 ## What it includes
 
+- **Argus 911 Access (NYC)** at `/911/`: an accessible way to call or text 911 in New York City, show needs to responders, find your address, and ask for an interpreter. On-device, offline-capable, English and Spanish. See [docs/ARGUS-911-ACCESS.md](docs/ARGUS-911-ACCESS.md).
 - **Field interface** for structured incident and patient-workflow support.
 - **Accessible communication** concepts including ASL and multilingual interaction.
 - **Structured handoff/reporting** flows.
@@ -142,6 +143,7 @@ See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
 ## Repository map
 
 - `src/` — application code
+- `911/index.html`, `src/nyc911/` — Argus 911 Access (NYC) page, NYC Text-to-911 composer and tests
 - `public/` — static marketing pages (hub, Argus Responder, AccessGuard) copied verbatim into `dist/`; `public/js/checkout-config.js` holds the Stripe Payment Link URLs for the site's Buy-an-assessment and Donate CTAs (empty string = CTA hidden)
 - `Dockerfile.production` — production container definition
 - `docker-compose.production.yml` — local/hosted production-style composition

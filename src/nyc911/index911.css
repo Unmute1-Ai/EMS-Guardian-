@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+html, body { margin: 0; }
+body { background: #ffffff; }
+@media (prefers-color-scheme: dark) { body { background: #0b0d12; } }
