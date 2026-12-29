@@ -8,6 +8,37 @@ EMS Guardian combines an accessible field interface, translation/ASL support, st
 
 > **Status: development application, not a certified medical device and not independently certified for HIPAA or clinical compliance.** Any real-world emergency or healthcare deployment requires security review, medical-direction approval, jurisdiction-specific validation, privacy review, and authenticated integrations.
 
+## Visual walkthrough
+
+![Field mode on scene with CAD comms](docs/walkthrough/01-on-scene-cad.png)
+Field mode (10-8) after 10-97 arrival: scene feed, vitals tiles (fixed placeholder values) and CAD comms with the seeded demo dispatch. The camera is the browser's synthetic test pattern and Gemini Live is not connected (no API key).
+
+![Tactical lookup panel](docs/walkthrough/02-tactical-lookup.png)
+Tactical lookup, on-device: the built-in sample hospital list with diversion status, plus 10-code and phrase tabs.
+
+![Handoff report generator](docs/walkthrough/03-handoff-report.png)
+Handoff report generator with sample field notes (not real PHI). Generating the report needs a Gemini API key, which was not set, so the output panel is still empty.
+
+![ASL translator](docs/walkthrough/04-asl-translator.png)
+ASL translator: MediaPipe hand tracking on the camera feed (synthetic test pattern, so no hands are found) and the Nemotron bridge panel, in heuristic preview mode without a Gemini key.
+
+![Offline P2P pairing](docs/walkthrough/05-offline-p2p-pairing.png)
+Offline device-to-device comms: hosting a session shows a pairing code and QR code; no internet or API keys needed.
+
+![SOS full-screen message](docs/walkthrough/06-sos-show-screen.png)
+SOS mode: the patient taps needs (Can't breathe, Chest, Deaf / hard of hearing) and the message shows full screen with responder reply buttons.
+
+![Argus 911 Access home](docs/walkthrough/07-argus-911-home.png)
+Argus 911 Access (NYC) at `/911/`: call or text 911, show my message, find my address, ask for an interpreter.
+
+![Text 911 composer](docs/walkthrough/08-text-911-composer.png)
+Text 911 composer with a sample need, address and borough; it hands the text to the phone's own Messages app and sends nothing itself (nothing was sent here).
+
+![Argus 911 Access on a phone](docs/walkthrough/09-argus-911-mobile.png)
+Argus 911 Access on a 390x844 phone screen.
+
+Captured 2026-12-28 from a local demo build (`VITE_DEMO_MODE=true npx vite build`, then `npx vite preview --port 5230`) in headless Microsoft Edge driven by Playwright at 1280x800 (mobile 390x844), with no API keys configured and a sample GPS position.
+
 ## What it includes
 
 - **Argus 911 Access (NYC)** at `/911/`: an accessible way to call or text 911 in New York City, show needs to responders, find your address, and ask for an interpreter. On-device, offline-capable, English and Spanish. See [docs/ARGUS-911-ACCESS.md](docs/ARGUS-911-ACCESS.md).
